@@ -6,6 +6,7 @@ Jennifer E. Kay1, Rashmi Shakti1, Jillian T. McEneaney1, Claudia Polsky2, Megan 
 2University of California, Berkeley, School of Law, Berkeley, CA
 3University of California, Berkeley, School of Public Health, Berkeley, CA
 4University of California, San Francisco, Family and Community Medicine, San Francisco, CA
+
 Corresponding author: Jennifer E. Kay, Silent Spring Institute, Newton, MA 02460, USA. kay@silentspring.org
 
 
