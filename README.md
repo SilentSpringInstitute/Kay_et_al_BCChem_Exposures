@@ -1,4 +1,4 @@
-# Guiding risk reduction for breast cancer-relevant chemicals (BCChems): Production, sources, intake levels, emissions, and regulations"
+# Guiding risk reduction for breast cancer-relevant chemicals (BCChems): Production, sources, intake levels, emissions, and regulations
 ## Authors
 Jennifer E. Kay1, Rashmi Shakti1, Jillian T. McEneaney1, Claudia Polsky2, Megan Schwarzman3,4, Ruthann A. Rudel1
 
