@@ -85,7 +85,8 @@ BCChem_listpres_cats <- listpres_BCChemsonly %>%
   mutate(consumer = ifelse(
     #if Data.Document.Title contains "High Concern," that means it's on a state's list 
     #   of chems of high concern and not an indicator of presence in any product
-    !str_detect(Data.Document.Title, "High Concern") & str_detect(Keyword.Set, "consumer|Personal|[Tt]oy|children|care|Arts") |
+    !str_detect(Data.Document.Title, "High Concern") & 
+      str_detect(Keyword.Set, "consumer|Personal|[Tt]oy|children|care|Arts") |
       str_detect(Keyword.Set, "appliance|Furniture|SCIL|[Hh]ome|smoking|Batteries") |
       str_detect(Keyword.Set, "Packaging|[Vv]ehicle|Cleaning") |
       str_detect(Data.Document.Title, "toy"), 
