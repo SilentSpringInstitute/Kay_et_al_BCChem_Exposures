@@ -287,10 +287,6 @@ explevels <- BCrel_psrlr %>%
   #                  TRUE ~ "less")) %>% count(MammaryTumorEvidence, u95intakebin) #160 MC + 113 bioassay + 205 other = 478 total
   #comment mutate/count lines above to go from line 280 to next
   filter((EDC == "EDC+") & Genotoxicity == "positive" & SEEM3_GenPop_u95_intake_mg.kg.d >= 0.001) #%>% #66 total/10 MC that are GT.EDC+ with u95 >= 0.001 mg/kg/d 
-  # next lines just for poking around
-  # filter(Consumer != "-" | Diet != "-") %>%
-  # select(preferred_name, MammaryTumorEvidence, EDC, Genotoxicity, intake, SEEM3_GenPop_U95intake_mg.kg.d,
-  #        Consumer:Pharma, TSCA_ProdVolume2019_lbs)
 
 explevels_subpops <- BCrel_psrlr %>% 
   filter(!is.na(SEEM2_Female_median_intake_mg.kg.d)) %>%  #735 BCChem/165 MC subpop predictions
@@ -352,8 +348,9 @@ sdwa_numbers <- BCrel_psrlr %>%
   filter(Genotoxicity == "positive") #11/11 MC DBPs are GT, and 8/16 other BCChems 
 
 
+##numbers of chemicals with different features that ARE listed on prop 65
 prop65_numbers <- BCrel_psrlr %>% 
-  # filter(!is.na(Prop65)) %>%   #262/164 on P65 list
+  filter(!is.na(Prop65)) %>%   #262/164 on P65 list
   ###this block for what effects chems are listed for
   # filter(str_detect(Prop65, "Cancer")) #225/156 listed for cancer
   # filter(str_detect(Prop65, "Repro")) #37/16 repro tox
@@ -369,11 +366,15 @@ prop65_numbers <- BCrel_psrlr %>%
   # filter(str_detect(Pesticide, "Current")) #(without EDC+ filter) 33/15 P65-listed currently approved pesticides in food
   ###this block for specific chemicals used in specific products
   # filter(SEEM3_GenPop_u95_intake_mg.kg.d >=0.2) #check dichloromethane, styrene, tetrachloroethylene u95 >= 0.2 mg/kg/d
-  # filter(!is.na(Consumer) & EDC == "EDC+" & Genotoxicity == "positive") #39 GT+EDC+ consumer prod
-  ###comment all lines above except first - now looking at Prop65-unlisted chemicals
-  # filter((is.na(Prop65) | !str_detect(Prop65, "Cancer")) & MammaryTumorEvidence == "MC") %>%  #122 non-P65-cancer MCs, 114 of which aren't on P65 at all (sort Prop65 col in viewer to see 8 listed for repro/dev)
-  # filter(is.na(Prop65) & MammaryTumorEvidence == "MC" & str_detect(Pesticide, "EPA_Current")) #16 P65-unlisted MC currently approved active pesticide ingredients 
-  filter(is.na(Prop65) & is.na(MammaryTumorEvidence) & EDC == "EDC+" & Genotoxicity == "positive") %>% #42 P65-unlisted GT+EDC+ w/ no bioassay
+  filter(!is.na(Consumer) & EDC == "EDC+" & Genotoxicity == "positive") #39 GT+EDC+ consumer prod
+###comment all lines above - now looking at Prop65-unlisted chemicals
+
+#Numbers of chemicals with different features that are not listed on prop 65
+notprop65 <- BCrel_psrlr %>%
+  filter((is.na(Prop65) | !str_detect(Prop65, "Cancer")) & MammaryTumorEvidence == "MC") %>%  #122 non-P65-cancer MCs, 114 of which aren't on P65 at all (sort Prop65 col in viewer to see 8 listed for repro/dev)
+  # filter(is.na(Prop65) & MammaryTumorEvidence == "MC" & str_detect(Pesticide, "EPA_Current")) #16 P65-unlisted MC currently approved active pesticide ingredients
+  #comment 2 lines above for next one
+  # filter(is.na(Prop65) & is.na(MammaryTumorEvidence) & EDC == "EDC+" & Genotoxicity == "positive") %>% #42 P65-unlisted GT+EDC+ w/ no bioassay
   ###next block for Prop65-unlisted GT+EDC+ w/ no bioassay produced in 1M lbs or more (keep previous line only)
   # mutate(prodvolneeds = as.character(TSCA_ProdVolume2019_lbs),
   #        prodvoltoconvert = if_else(str_detect(prodvolneeds, "<1,000,000") & !str_detect(prodvolneeds, "<1,000,000,0"), "yes", "ok")) %>%
@@ -387,8 +388,7 @@ prop65_numbers <- BCrel_psrlr %>%
   # mutate(TSCA_bins = as.character(TSCA_bins)) %>%
   # filter(!str_detect(TSCA_bins, "04")) #9 EDC+ GT+ BCChems with no bioassay and prod vol million lbs or more
   # ###end tsca block
-  filter(str_detect(Consumer, "CPDat")) #25 EDC+ GT+ BCChems with no bioassay in consumer products
-  
+  # filter(str_detect(Consumer, "CPDat")) #24 EDC+ GT+ BCChems with no bioassay in consumer products
   
 
 
@@ -423,14 +423,6 @@ NHANESinadequate <- BCrel_NHANES_or_ExpoCast_old %>%
   filter(!is.na(Drinking_Water)) %>% 
   filter(str_detect(BCChem_name, "chlor|brom")) #halogenated solvents/DBPs in drinking water
   
-  # 
-  # BCrel_psrlr %>%
-  # # filter(is.na(has_NHANES_analyte)) %>%
-  # filter(SEEM3_GenPop_median_intake_mg.kg.d >= 0.0001 | SEEM3_GenPop_u95_intake_mg.kg.d >= 0.1) %>% #34 MC/EDC+ with no NHANES analyte and intake either median >= 0.1 ug or u95 >= 0.1 mg
-  # filter(!is.na(Drinking_Water)) %>%
-  # filter(str_detect(BCChem_name, "chlor|brom")) #halogenated solvents/DBPs in drinking water
-# 
-
 
 
 common_nobioassay <- BCrel_psrlr_dashes %>% 

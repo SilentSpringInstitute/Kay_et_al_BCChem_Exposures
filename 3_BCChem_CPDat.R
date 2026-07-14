@@ -1,4 +1,4 @@
-# AUTHOR: Jennifer Kay, with input from Rashmi Shakti
+# AUTHOR: Jennifer Kay, with Rashmi Shakti
 # PURPOSE: classify sources of exposure to BCChems using EPA's Chemicals and Products Database (CPDat)
 #          CPDat data release v 4.1 (June 2025), ChemExpo v 0.1.1: https://comptox.epa.gov/chemexpo/get_data/
 # last update: 2026-07-10
@@ -8,7 +8,8 @@ library(tidyverse)
 library(stringr)
 
 # Assign the working directory to location with input data files
-setwd("C:/Silent Spring Dropbox/1. Central_Files/Articles_Abstracts/SSI-Articles/Updated breast cancer list 2021/Exposures Data Sources")
+#make sure this working directory contains a folder called "outputs"
+setwd("yourpathhere")
 
 options(stringsAsFactors = FALSE)
 options(scipen=999)
@@ -40,8 +41,10 @@ clean_l <- l %>%
 return(clean_l)
 }
 
-## Combined MC + E/P-up + ER-agonist list of BC-relevant chemicals published in Kay et al EHP 2024 DOI: 10.1289/EHP13233
-BCrelchems <- read.csv("BCRelList.csv") %>% select(CASRN:preferred_name)
+## List of BCChems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
+#download from https://pmc.ncbi.nlm.nih.gov/articles/PMC10777819/
+#If not already done, save combined supplemental table file in working directory 
+BCrelList <- read.xlsx("CombinedSuppTables_rev2.xlsx", sheet = 4, startRow = 2) %>% select(CASRN:preferred_name)
 
 ## glossary matching CASRNs to DTXSIDs and chem names
 # downloaded version 2021r1 on Jan 19, 2022 from CompTox Dashboard 
@@ -82,8 +85,7 @@ BCChem_listpres_cats <- listpres_BCChemsonly %>%
   mutate(consumer = ifelse(
     #if Data.Document.Title contains "High Concern," that means it's on a state's list 
     #   of chems of high concern and not an indicator of presence in any product
-    !str_detect(Data.Document.Title, "High Concern") & 
-    str_detect(Keyword.Set, "consumer|Personal|[Tt]oy|children|care|Arts") |
+    !str_detect(Data.Document.Title, "High Concern") & str_detect(Keyword.Set, "consumer|Personal|[Tt]oy|children|care|Arts") |
       str_detect(Keyword.Set, "appliance|Furniture|SCIL|[Hh]ome|smoking|Batteries") |
       str_detect(Keyword.Set, "Packaging|[Vv]ehicle|Cleaning") |
       str_detect(Data.Document.Title, "toy"), 
@@ -107,7 +109,6 @@ BCChem_listpres_cats <- listpres_BCChemsonly %>%
       (str_detect(Keyword.Set, "[Pp]harma") &
          #exclude drugs used from other countries, since this paper is about the US and 
          #    any international drugs would have to go through FDA approval
-         #also exclude things coded as pharmaceuticals in the 
          !str_detect(Keyword.Set, "Canada|Europe") &
          #Also exclude things in the 2019 Harmonized Tariff Schedule of the United States 
          #     Pharmaceutical Appendix because it lists many pesticides that are not
@@ -181,9 +182,6 @@ write_csv(BCChem_functional_cats, "outputs/BCChem_functional.csv")
 # CPDat data release v 4.1 (June 2025), ChemExpo v 0.1.1
 composition_orig <- read.csv("ChemExpo_bulk_composition_chemicals_20250917.csv") 
 
-# Downloaded Composition Data from https://comptox.epa.gov/chemexpo/get_data/ Mar 19, 2025
-# composition_orig <- read.csv("ChemExpo_bulk_composition_chemicals_20250319.csv") 
-
 composition <- add_missing_CAS(composition_orig) %>% 
   select(CASRN, DTXSID, preferred_name.y, Data.Source, Data.Document.Title, Data.Document.Subtitle, 
          Product.Name:PUC.Classification.Method, Component) 
@@ -204,7 +202,7 @@ BCChem_comp_cats <- composition_BCChemsonly %>%
     #these companies all make consumer products
     str_detect(Data.Source, "Church|Clorox|Environ|Johnson|Method|Palmolive|Proctor") |
       str_detect(Data.Source, "RB|Seventh|Simple|Sun|Turtle|Unilever|Vi-Jon") |
-      #set conditions for these companies to only get consumer-grade products (others are industrial-grade)
+      #set conditions for Gojo and Zep to only get consumer-grade products (others are industrial-grade)
       (str_detect(Data.Source, "Gojo") & PUC.Kind == "Formulation") |
       #note vehicle can't be a term for General.Category because many entries are for body repair - not something regular consumers would buy
       (str_detect(Data.Source, "Zep") & str_detect(PUC.General.Category, "Vehicle")) | 
@@ -212,7 +210,7 @@ BCChem_comp_cats <- composition_BCChemsonly %>%
       str_detect(PUC.General.Category, "Arts|house|Home|Furniture|Personal|Sports|yard") |
       #Pet PUC only works if Data.Source is not SIRI, those are animal agriculture & euthanasia
       (str_detect(PUC.General.Category, "Pet") & Data.Source != "SIRI") |
-      #car in product family for boat & auto care, carpets, and body care 
+      #car in product family captures boat & auto care, carpets, and body care 
       str_detect(PUC.Product.Family, "car|computer|ink") |
       #these products are home-use pesticides or bug sprays
       str_detect(Product.Name, "scotts|[Ff]lea") |
@@ -224,7 +222,6 @@ BCChem_comp_cats <- composition_BCChemsonly %>%
       #Some personal care products from Environ. Working Group miscoded as PUC.Gen.Cat Construction, otherwise ok
       (str_detect(PUC.General.Category, "Construction") & !str_detect(Data.Source, "Environmental")) |
         #many "Home maintenance" things are construction materials that can be bought at hardware stores
-        #but many personal care products are miscoded due to product name keywords, so exclude entries from Environmental Working Group
         (str_detect(PUC.General.Category, "Home maintenance") & 
            !str_detect(Data.Source, "Environmental") & 
            str_detect(PUC.Product.Family, "paint|caulk|adhesive|insulation|finish|concrete")) |
