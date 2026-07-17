@@ -1,7 +1,7 @@
 # AUTHOR: Jennifer Kay, with Rashmi Shakti
-# PURPOSE: classify sources of exposure to BCChems using EPA's Chemicals and Products Database (CPDat)
+# PURPOSE: classify sources of exposure to BC-Chems using EPA's Chemicals and Products Database (CPDat)
 #          CPDat data release v 4.1 (June 2025), ChemExpo v 0.1.1: https://comptox.epa.gov/chemexpo/get_data/
-# last update: 2026-07-10
+# last update: 2026-07-17
 # written in version: 4.5.1
 
 library(tidyverse)
@@ -41,7 +41,7 @@ clean_l <- l %>%
 return(clean_l)
 }
 
-## List of BCChems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
+## List of BC-Chems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
 #download from https://pmc.ncbi.nlm.nih.gov/articles/PMC10777819/
 #If not already done, save combined supplemental table file in working directory 
 BCrelList <- read.xlsx("CombinedSuppTables_rev2.xlsx", sheet = 4, startRow = 2) %>% select(CASRN:preferred_name)
@@ -77,7 +77,7 @@ listpres <- add_missing_CAS(listpres_orig) %>%
            # exclude UK, Belgian, & Canadian drinking water. Other entries from international sources could be imported
            !str_detect(Organization, "Inspectorate|Belgaqua|Health Canada"))   
 
-#narrow down to just BCChems in listpres to make categorization easier/more focused
+#narrow down to just BC-Chems in listpres to make categorization easier/more focused
 listpres_BCChemsonly <- inner_join(BCrelchems, listpres, by = c("CASRN", "DTXSID"))
 
 #did a bunch of iteration to develop categorization schema and checked validity w/ Kristin Isaacs from EPA
@@ -156,7 +156,7 @@ BCChem_functional_cats <- functional_BCChemsonly %>%
       "func_diet", NA),
     
     construction = ifelse(
-      #Health = Health Product Declaration Collaborative and Healthy Stuff (only HS BCChem entries are PVC carpet backing)
+      #Health = Health Product Declaration Collaborative and Healthy Stuff (only HS BC-Chem entries are PVC carpet backing)
       str_detect(Data.Source, "Health|Tarkett"),
       "func_construction", NA),
     

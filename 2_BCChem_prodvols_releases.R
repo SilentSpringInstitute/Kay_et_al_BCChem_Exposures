@@ -1,6 +1,6 @@
 # AUTHORS: Jennifer Kay and Rashmi Shakti
 # PURPOSE: TSCA CDR production volumes, TRI industrial releases, NEI air emissions  
-#          for breast cancer-relevant chemicals (BCChems) identified in Kay et al EHP 2024 DOI: 10.1289/EHP13233
+#          for breast cancer-relevant chemicals (BC-Chems) identified in Kay et al EHP 2024 DOI: 10.1289/EHP13233
 # last update: 2026-07-10
 # written in version: 4.5.1
 
@@ -155,7 +155,7 @@ write_csv(NEI_total, "outputs/NEI_total_emissions.csv")
 
 
 
-#### combine all emissions for BCChem list ####
+#### combine all emissions for BC-Chem list ####
 BCrelList <- read.csv("BCRelList.csv")
 
 BCChem_prod_releases <- list(BCrelList, CDR_prodvol, TRI_releases_2, NEI_total) %>%

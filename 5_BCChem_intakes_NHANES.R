@@ -2,7 +2,7 @@
 # PURPOSE: Analyze levels of BCChems in people from NHANES urine and blood biomonitoring 
 #          (using NHANES analyte mapping and some initial code from Zachary Stanfield at US EPA)
 #          and from EPA's ExpoCast intake predictions
-# last update: 2026-07-10
+# last update: 2026-07-17
 # written in version: 4.5.1
 
 # NHANES analyte mapping inputs saved in github repository
@@ -23,7 +23,7 @@ options(stringsAsFactors = FALSE)
 options(scipen = 999)
 
 
-#### Read in files for mapping BCChems to NHANES analytes ####
+#### Read in files for mapping BC-Chems to NHANES analytes ####
 #urine analyte mapping provided by Zachary Stanfield (US EPA)
 urinemap <- read.xlsx("NHANEScodes_urine.xlsx", sheet=3)%>%
   select(-Added) %>% 
@@ -34,13 +34,13 @@ urinemap <- read.xlsx("NHANEScodes_urine.xlsx", sheet=3)%>%
 #Z. Stanfield's list of blood analytes
 bloodmap1 <- read.xlsx("NHANEScodes_BloodSerum.xlsx") 
 
-#additional BCChem blood analytes not included in Stanfield file 
+#additional BC-Chem blood analytes not included in Stanfield file 
 #   (Chemicals identified and spreadsheet created by J. Kay, most recent cycles only)
 bloodmap2 <- read.xlsx("BloodSerumPart2.xlsx")
 
 bloodmap <- full_join(bloodmap1, bloodmap2)
 
-## List of BCChems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
+## List of BC-Chems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
 #if not already downloaded, access from https://pmc.ncbi.nlm.nih.gov/articles/PMC10777819/
 #Save combined supplemental table file ("CombinedSuppTables_rev2.xlsx") in working directory 
 BCChem <- read.xlsx("CombinedSuppTables_rev2.xlsx", sheet = 4, startRow = 2) %>%
@@ -75,7 +75,7 @@ chemlist <- full_join(parentchem, chemanalyte, by = c("Name", "CASRN", "DTXSID")
   
 BCChem_NHANESurine_chems <- inner_join(BCChem, chemlist, by="CASRN")
 
-# there are 11 chemicals with type = "Metabolite" but they themselves are on the BCChem list
+# there are 11 chemicals with type = "Metabolite" but they themselves are on the BC-Chem list
 BCChem_urine_metabolites <- BCChem_NHANESurine_chems %>%
   filter(type=="Metabolite") %>%
   rename(DTXSID=DTXSID.x, NHANES_analyte = Name) %>%
@@ -89,7 +89,7 @@ directly_measured_cas <- BCChem_NHANESurine_chems %>%
   filter(type=="Directly measured") %>%
   select(CASRN)
 
-# see if there are BCChems that are metabolites measured in NHANES, but the corresponding parents are not on the BCChem list
+# see if there are BC-Chems that are metabolites measured in NHANES, but the corresponding parents are not on the BC-Chem list
 directly_measured_check <- urinemap %>%
   mutate(parent_flag = case_when(CASRN %in% directly_measured_cas$CASRN ~ 1, 
                                  TRUE ~ 0),
@@ -99,14 +99,14 @@ directly_measured_check <- urinemap %>%
   left_join(BCChem, by="CASRN") %>% 
   select(-DTXSID.y) %>% 
   rename(DTXSID = DTXSID.x)
-# If parent is not on the BCChem list but the metabolite is, BCChem name is N/A. 
+# If parent is not on the BC-Chem list but the metabolite is, BC-Chem name is N/A. 
 #    True for NHANES analyte pentachlorophenol only.
 
 directly_measured_chems <- directly_measured_check %>%
   filter(is.na(BCChem_name) == FALSE) %>% 
-  #parent_flag==1 and metabolite_flag==1 - then Name is both the BCChem and the nhanes analyte
-  #parent_flag==1 and metabolite_flag==0 - then Name is the BCChem and Name.1 is the nhanes
-  #parent_flag==0 and metabolite_flag==1 - then Name.1 is the BCChem and Name.1 is the nhanes
+  #parent_flag==1 and metabolite_flag==1 - then Name is both the BC-Chem and the nhanes analyte
+  #parent_flag==1 and metabolite_flag==0 - then Name is the BC-Chem and Name.1 is the nhanes
+  #parent_flag==0 and metabolite_flag==1 - then Name.1 is the BC-Chem and Name.1 is the nhanes
   mutate(NHANES_analyte=case_when(parent_flag==1 & metabolite_flag==1 ~ Name,
                                   parent_flag==1 & metabolite_flag==0 ~ Name.1,
                                   parent_flag==0 & metabolite_flag==1 ~ Name.1),
@@ -123,10 +123,10 @@ directly_measured_chems <- directly_measured_check %>%
 # 1. Atrazine - directly measured, but also has metabolite Atrazine mercapturate
 # 2. 7,4'-Dihydroxyisoflavone (aka Daidzein) - directly measured, 
 #       but also 2 metabolites O-Desmethylangolensin and Equol
-# 3. Pentachlorophenol - on BCChem list, directly measured, also 2 metabolites: 
+# 3. Pentachlorophenol - on BC-Chem list, directly measured, also 2 metabolites: 
 #       2,4,6-Trichlorophenol and 2,4,5-Trichlorophenol in NHANES, and also a metabolite 
-#       of hexachlorobenzene and lindane (not on BCChem list), and also beta-Hexachlorocyclohexane 
-#       which is on the BCChem list
+#       of hexachlorobenzene and lindane (not on BC-Chem list), and also beta-Hexachlorocyclohexane 
+#       which is on the BC-Chem list
 
 # there are 54 chemicals that have type="Parent" - for these, I need to match them back up with their
 # NHANES metabolite(s); there might be more than one
@@ -136,7 +136,7 @@ parent_chemical_cas <- BCChem_NHANESurine_chems %>%
 
 parent_chemicals <- urinemap %>%
   filter(CASRN %in% parent_chemical_cas$CASRN) %>% 
-  # In this list, the parents are all BCChems, they themselves are not in NHANES, and
+  # In this list, the parents are all BC-Chems, they themselves are not in NHANES, and
   #    they are matched to their metabolites in NHANES (in some cases, they have 
   #    more than 1 metabolite; also in some cases one metabolite is linked to multiple parents)
   rename(NHANES_analyte=Name.1,
@@ -144,13 +144,13 @@ parent_chemicals <- urinemap %>%
          CASRN_analyte=CASRN.1) %>%
   mutate(type="Parent") %>%
   select(CASRN, DTXSID, Name, NHANES_analyte, CASRN_analyte, DTXSID_analyte, type) %>% 
-  # merge in the preferred names from the BCChem list
-  left_join(BCChem, by="CASRN") %>% #checked, none of the BCChem names are missing
+  # merge in the preferred names from the BC-Chem list
+  left_join(BCChem, by="CASRN") %>% #checked, none of the BC-Chem names are missing
   select(-DTXSID.y) %>% 
   rename(DTXSID = DTXSID.x) %>% 
   select(CASRN, DTXSID, BCChem_name, NHANES_analyte, CASRN_analyte, DTXSID_analyte, type, MammaryTumorEvidence, EDC, Genotoxicity,)
 
-# Pull in parents, metabolites, and directly measured, so that we have one list with all NHANES analyte/BCChem links
+# Pull in parents, metabolites, and directly measured, so that we have one list with all NHANES analyte/BC-Chem links
 full_chemlist <- rbind(BCChem_urine_metabolites, directly_measured_chems, parent_chemicals) %>%
   select(-type) %>%
   distinct() %>% 
@@ -158,7 +158,7 @@ full_chemlist <- rbind(BCChem_urine_metabolites, directly_measured_chems, parent
          analyte_is_BCChem = case_when(CASRN_analyte %in% BCChem$CASRN ~ 1, TRUE ~ 0)) 
 
 
-#### BCChems measured in NHANES urine ####
+#### BC-Chems measured in NHANES urine ####
 # Read in NHANES variable codes and data file names
 urinecodes <- read.xlsx("NHANEScodes_urine.xlsx", sheet=1) %>%
   select(-Added.By, -Media, -MaxAge) %>% 
@@ -182,7 +182,7 @@ urineweights <-read.xlsx("NHANEScodes_urine.xlsx", sheet=2) %>%
          NHANESfile = ifelse(NHANESfile == "l26PP_B", "L26PP_B", NHANESfile)) %>% 
   select(NHANESfile, weights_column)
 
-# merge BCChems with data file names
+# merge BC-Chems with data file names
 BCChem_urinefiles <- full_chemlist %>%
   rename(BCChem_CASRN = CASRN, CASRN=CASRN_analyte) %>% 
   select(BCChem_CASRN, BCChem_name, NHANES_analyte, CASRN:analyte_is_BCChem) %>%
@@ -243,10 +243,10 @@ BCChem_NHANES_urine <- full_join(urine_quant, urine_freq,
 write_csv(BCChem_NHANES_urine, "outputs/BCChem_NHANES_urinedata.csv")
 
 
-#### BCChems measured in NHANES blood/serum ####
-#Mapping from Z. Stanfield from EPA indicates that blood only includes BCChem parents (no metabolites) 
+#### BC-Chems measured in NHANES blood/serum ####
+#Mapping from Z. Stanfield from EPA indicates that blood only includes BC-Chem parents (no metabolites) 
 
-#find the BCChems measured in blood and their most recent data cycle to format RNHANES inputs
+#find the BC-Chems measured in blood and their most recent data cycle to format RNHANES inputs
 BCChem_blood_files <- left_join(bloodmap, BCChem, by = "CASRN") %>% 
   filter(!is.na(BCChem_name)) %>%
   rename(cycle = cohort) %>% 
@@ -323,7 +323,7 @@ BCChem_NHANES_all <- full_join(BCChem_NHANES_urine, BCChem_NHANES_blood) %>%
 
 write_csv(BCChem_NHANES_all, "outputs/BCChem_NHANES_analysis.csv")
 
-##create small df to tack onto SEEM data below that indicates if the BCChem has an NHANES analyte (will include in final tables)
+##create small df to tack onto SEEM data below that indicates if the BC-Chem has an NHANES analyte (will include in final tables)
 hasNHANES <- select(BCChem_NHANES_all, BCChem_CASRN) %>% 
   mutate(has_NHANES_analyte = "yes") %>% 
   unique()
@@ -373,15 +373,16 @@ BCChem_NHANES_and_intakes <- left_join(BCChem_NHANES_all, seem_data, by = c('BCC
   mutate(order = ifelse(MammaryTumorEvidence == "MC", 1, 0)) %>% 
   arrange(BCChem_CASRN) %>% 
   arrange(desc(order)) %>% 
-  select(-order)
+  select(-order) %>% 
+  rename(`BC-Chem_CASRN` = BCChem_CASRN, `BC-Chem_name` = BCChem_name, `analyte_is_BC-Chem` = analyte_is_BCChem)
 
-#this is supp table for NHANES BCChems and their predicted intakes
+#this is supp table for NHANES BC-Chems and their predicted intakes
 write.xlsx(BCChem_NHANES_and_intakes, "outputs/Table_S9_BCChem_NHANES_and_intakes.xlsx", na = "")
 
 #NOTE this is a table for all NHANES and intake predictions, not appearing in paper but used for part of discussion
 BCrel_NHANES_or_ExpoCast <- left_join(BCChem, select(BCChem_NHANES_all, -Genotoxicity,
                                                    -EDC, -MammaryTumorEvidence, -BCChem_name),
-                                      by = c('CASRN' = 'BCChem_CASRN')) %>%
+                                      by = c('CASRN' = 'BC-Chem_CASRN')) %>%
   left_join(seem_data) %>% 
   mutate(across(.cols = c(MammaryTumorEvidence:Genotoxicity), \(x) na_if(x, "-")),
          across(contains("SEEM"), \(x) signif(as.numeric(x), 3)))

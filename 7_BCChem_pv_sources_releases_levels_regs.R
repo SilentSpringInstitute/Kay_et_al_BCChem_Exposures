@@ -1,7 +1,7 @@
 # AUTHOR: Jennifer Kay with Rashmi Shakti
 # PURPOSE: Compile all data to publish in main supplemental tables: production volumes, 
 #          chemical uses/exposure sources, industrial releases, air emissions, predicted intakes, and regulations
-# last update: 2026-07-10
+# last update: 2026-07-17
 # written in version: 4.5.1
 
 
@@ -19,7 +19,7 @@ options(stringsAsFactors = FALSE)
 options(scipen=0)
 
 
-## List of BCChems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
+## List of BC-Chems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
 #if not already downloaded, access from https://pmc.ncbi.nlm.nih.gov/articles/PMC10777819/
 #Save combined supplemental table file ("CombinedSuppTables_rev2.xlsx") in working directory 
 BCrelList <- read.xlsx("CombinedSuppTables_rev2.xlsx", sheet = 4, startRow = 2)
@@ -63,14 +63,14 @@ write.xlsx(BCrel_pv_source_release_intake_reg, "outputs/Table_S4_pv_source_relea
 
 #### Other supp tables ####
 
-#116 gentox EDC+ BCChems in consumer products, diet, or drinking water
+#116 gentox EDC+ BC-Chems in consumer products, diet, or drinking water
 common_EDC_GT <- BCrel_pv_source_release_intake_reg %>% 
   filter(Consumer != "-" | Diet != "-" | Drinking_Water != "-") %>%  
   filter(EDC == "EDC+" & Genotoxicity == "positive")
 
 write.xlsx(common_EDC_GT, "outputs/Table_S6_common_EDC_GT.xlsx", na = "")
 
-#129 consumer product BCChems w/ prod vol > 1 million lbs/yr
+#129 consumer product BC-Chems w/ prod vol > 1 million lbs/yr
 consumer_HPV <- BCrel_pv_source_release_intake_reg %>% 
   filter(!is.na(Consumer)) %>% 
   #create a way to ensure prod vols <1,000,000 don't get misread as 1 million 

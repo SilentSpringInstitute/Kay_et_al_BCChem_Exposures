@@ -1,6 +1,6 @@
 # AUTHOR: Jennifer Kay
 # PURPOSE: Generate numbers of chemicals described/highlighted throughout the manuscript
-# last update: 2026-07-10
+# last update: 2026-07-17
 # written in version: R version 4.2.2 (2022-10-31 ucrt)
 
 library(tidyverse)
@@ -109,7 +109,7 @@ write.csv(rbind(m, make_heatmap()), file = "outputs/BCChem_Matrix.csv")
 
 #chemicals in consumer products, food, or drinking water
 common <- BCrel_psrlr_dashes %>% 
-  filter(Consumer != "-" | Diet != "-" | Drinking_Water != "-") %>%  # 652 BCChems/144 MCs total in these sources 
+  filter(Consumer != "-" | Diet != "-" | Drinking_Water != "-") %>%  # 652 BC-Chems/144 MCs total in these sources 
   #numbers of EDC+ and EDC+/GT+ found in BCChem_Matrix created above
   filter(str_detect(HormoneSummary, "2|4") & AUC.Agonist >= 0.01 & Genotoxicity == "positive") # 35/6 have all 3 effects (not necessarily EDC+)
 
@@ -127,7 +127,7 @@ consumer <- BCrel_psrlr_dashes %>%
                          breaks=c(0, 25000, 1000000, 50000000, 100000000, 1000000000, 
                                   5000000000, 10000000000, 50000000000, 100000000000,
                                   110000000000), right = FALSE, include.lowest = TRUE)) %>% 
-  filter(TSCA_means >= 1000000) %>% #129 BCChems/29 MCs prodvol > 1M lbs
+  filter(TSCA_means >= 1000000) %>% #129 BC-Chems/29 MCs prodvol > 1M lbs
   filter(EDC == "EDC+") #41 EDC+ (1 is MC) w/ prodvol > 1M lbs
   #comment line above before running next
   # filter(`MC/EDC+` != "-") #69 MC or EDC+
@@ -136,13 +136,13 @@ consumer <- BCrel_psrlr_dashes %>%
 diet <- BCrel_psrlr_dashes %>% 
   filter(Diet != "-") %>%  #keep this line for each of the others in this block
   # filter(str_detect(Diet, "FDA"))   #86 on FDA substances added to food: 83 approved, 2 delisted, 1 prohib w exceptions (find delisted and prohib with text search in viewer)
-  # filter(str_detect(Diet, "FDA, ") & `MC/EDC+` != "-") #39 BCChems currently approved for food by FDA are MC (13) and/or EDC+ (28) (by adding comma after FDA, eliminate the delisted/prohibited)
-  # filter(!str_detect(Diet, "FDA,") & str_detect(Diet, "CPDat")) #266 BCChems in cpdat but not FDA-currently approved 
+  # filter(str_detect(Diet, "FDA, ") & `MC/EDC+` != "-") #39 BC-Chems currently approved for food by FDA are MC (13) and/or EDC+ (28) (by adding comma after FDA, eliminate the delisted/prohibited)
+  # filter(!str_detect(Diet, "FDA,") & str_detect(Diet, "CPDat")) #266 BC-Chems in cpdat but not FDA-currently approved 
   filter(!str_detect(Diet, "FDA,") & str_detect(Diet, "CPDat") & `MC/EDC+` != "-") #173 cpdat, not FDA-approved MCs (54) or EDC+ (130)
 
 #drinking water
 dw <- BCrel_psrlr_dashes %>% 
-  # filter(str_detect(Drinking_Water, "CPDat")) %>%  #143 BCChem/51 MC detected in drinking water (CPDat)
+  # filter(str_detect(Drinking_Water, "CPDat")) %>%  #143 BC-Chem/51 MC detected in drinking water (CPDat)
   # filter(str_detect(Pesticide, "Current")) #50/14 current pesticides (keep prev CPDat line)
   # filter(str_detect(Pesticide, "Canceled")) #37/17 canceled pesticides (comment last line but keep prev CPDat)
   # filter(str_detect(Pharma, "Rx|OTC")) #15/8 FDA-approved active ingredients in drinking water 
@@ -150,14 +150,14 @@ dw <- BCrel_psrlr_dashes %>%
   filter(str_detect(Drinking_Water, "DBP")) #27 total DBPs; 11 MC, 7 EDC+, 19 GT (apply EDC+/GT filters in viewer)
 
 #pesticides
-pest <- filter(BCrel_psrlr_dashes, Pesticide != "-") %>% #485 total BCChems/93 MCs in pesticide formulations (can also get from heatmap)
-  # filter(str_detect(Pesticide, "EPA_C")) #245 BCChem/52 mc active ingredients (EPA_Current or _Canceled)
+pest <- filter(BCrel_psrlr_dashes, Pesticide != "-") %>% #485 total BC-Chems/93 MCs in pesticide formulations (can also get from heatmap)
+  # filter(str_detect(Pesticide, "EPA_C")) #245 BC-Chem/52 mc active ingredients (EPA_Current or _Canceled)
   #comment line above to run next
-  # filter(str_detect(Pesticide, "EPA_Cu")) %>% #145 BCChem/31 mc currently registered active ingredients (EPA_Current, also in heatmap);
+  # filter(str_detect(Pesticide, "EPA_Cu")) %>% #145 BC-Chem/31 mc currently registered active ingredients (EPA_Current, also in heatmap);
   # filter(`MC/EDC+` != "-") #w/ line above, 99 current-use are MC or EDC+
   #     77 EDC+ and 23 EDC+GT+ in heatmap
   #now comment out lines above to go from initial pesticide filter to next line, and keep it on for the following lines to look at pesticide ingredients in ingested sources
-  filter(str_detect(Pesticide, "EPA_C") & (str_detect(Diet, "CPDat") | str_detect(Drinking_Water, "CPDat"))) %>% #202 BCChem/47 MC active ingredients in ingested sources
+  filter(str_detect(Pesticide, "EPA_C") & (str_detect(Diet, "CPDat") | str_detect(Drinking_Water, "CPDat"))) %>% #202 BC-Chem/47 MC active ingredients in ingested sources
   # filter(str_detect(Pesticide, "Cancel"))  #73/18 canceled ingredients in ingested sources
   filter(str_detect(Pesticide, "Current")) %>%  #129/29 current active ingredients in ingested sources
   filter(EDC == "EDC+" | Genotoxicity == "positive") #99 currently registered active ingredients in ingested sources are EDC+ or genotoxic
@@ -169,14 +169,14 @@ pestcur <- read.csv("outputs/PPIS_pest_ingreds.csv") %>%
 #99/1060 = 9.3% of currently registered active pesticide ingredients are MC/EDC+
 
 pest_inert <- BCrel_psrlr_dashes %>% 
-  # filter(str_detect(Pesticide, "inert"))  # 77 BCChems as EPA-registered inerts; filter in viewer to find 12 EPA-inerts no longer approved
+  # filter(str_detect(Pesticide, "inert"))  # 77 BC-Chems as EPA-registered inerts; filter in viewer to find 12 EPA-inerts no longer approved
 #also filter in viewer to see 26 EDC+, 26 GT, 10 EDC+GT+ 
   #comment out 2nd line in block to run next 2
-  filter(!str_detect(Pesticide, "EPA") & str_detect(Pesticide, "CPDat|Expo")) %>%  #189 pesticide BCChems in CPDat (107) or expocast (130)
+  filter(!str_detect(Pesticide, "EPA") & str_detect(Pesticide, "CPDat|Expo")) %>%  #189 pesticide BC-Chems in CPDat (107) or expocast (130)
   filter(MammaryTumorEvidence == "MC") #with previous, 40 pesticide mcs in CPDat (14) or expocast (29) 
 
 drugs <- filter(BCrel_psrlr, Pharma != "-") %>% 
-  # filter(str_detect(Pharma, "Rx")) %>% #69 BCChem/37 mc active ingredients in Orange book
+  # filter(str_detect(Pharma, "Rx")) %>% #69 BC-Chem/37 mc active ingredients in Orange book
   # filter(!str_detect(Pharma, "Disco")) #with previous line: 50/28 in current Rx drugs (ie not discontinued)
   # filter(str_detect(Pharma, "OTC")) #comment 2 lines above to get 40/4 OTC active ingredients
   filter(str_detect(Pharma, "Inactive")) #comment line above to find 34/5 inert 
@@ -190,7 +190,7 @@ drugs <- filter(BCrel_psrlr, Pharma != "-") %>%
 
 ##### prod volume #####
 prodvol <- BCrel_psrlr %>% 
-  filter(!is.na(TSCA_ProdVolume2019_lbs)) %>% #240 BCChems/45 MCs w/ prod vol data
+  filter(!is.na(TSCA_ProdVolume2019_lbs)) %>% #240 BC-Chems/45 MCs w/ prod vol data
   select(preferred_name, MammaryTumorEvidence, EDC, Genotoxicity, TSCA_ProdVolume2019_lbs) %>% 
   #create a way to ensure prod vols <1,000,000 don't get misread as 1 million 
   mutate(prodvolneeds = as.character(TSCA_ProdVolume2019_lbs),
@@ -208,16 +208,16 @@ prodvol <- BCrel_psrlr %>%
 
 ##### releases/emissions #####
 tri_numbers <- BCrel_psrlr %>% 
-  filter(!is.na(TRI_TotalRelease2024_lbs)) %>% #141 BCChems/70 had industrial releases reported 
+  filter(!is.na(TRI_TotalRelease2024_lbs)) %>% #141 BC-Chems/70 had industrial releases reported 
   # filter(TRI_TotalRelease2024_lbs == 0)  #15/4 releases reported as zero lbs
-  # summarize(totalrelease = sum(TRI_TotalRelease2024_lbs)) #keep filter excluding NAs for this line; total release of BCChems = 81895966 (nearly 82 million lbs)
+  # summarize(totalrelease = sum(TRI_TotalRelease2024_lbs)) #keep filter excluding NAs for this line; total release of BC-Chems = 81895966 (nearly 82 million lbs)
   #comment 2 lines above to run next
-  # filter(TRI_OnsiteTotalRelease2024_lbs >= 1000000) %>%  #9 BCChems/8 MCs w/ > 1M lbs onsite release (styrene, 1,3-butadiene, acrylonitrile, benzene, acetaldehyde, dichloromethane, sodium nitrite, acrylamide, cresol only nonMC)
+  # filter(TRI_OnsiteTotalRelease2024_lbs >= 1000000) %>%  #9 BC-Chems/8 MCs w/ > 1M lbs onsite release (styrene, 1,3-butadiene, acrylonitrile, benzene, acetaldehyde, dichloromethane, sodium nitrite, acrylamide, cresol only nonMC)
   # summarize(totalair = sum(TRI_OnsiteAirRelease2024_lbs), total = sum(TRI_OnsiteTotalRelease2024_lbs)) #w/ previous line, air = 39535554, total = 57246783; 39535554/57246783 = 69% most onsite emissions to air
   # comment all prev lines in block for this last one
   filter(TRI_OffsiteTotalRelease2024_lbs >= 1000000) #styrene, benzene, sodium nitrite, BPA offsite releases greater than 1M lbs
 
-#to confirm "over half of the total volume of BCChem releases" were GT+ MCs not included in EDC tests
+#to confirm "over half of the total volume of BC-Chem releases" were GT+ MCs not included in EDC tests
 tri_MCGTnoEDC_sum <- BCrel_psrlr %>% 
   filter(!is.na(TRI_TotalRelease2024_lbs)) %>%
   mutate(MC = ifelse(MammaryTumorEvidence != "MC" | is.na(MammaryTumorEvidence), "not", "MC"),
@@ -227,7 +227,7 @@ tri_MCGTnoEDC_sum <- BCrel_psrlr %>%
   summarize(totalrelease = sum(TRI_TotalRelease2024_lbs)) #total for MC+ GT+ no EDC = 44931224; total for everything else = 5271+30041782+9715+5416735+1491239 = 36964742
 #44931224 (MC+GT+, E not tested) > 36964742 (everything else)
 
-#for "styrene, acetaldehyde, benzene, dichloromethane, and 1,3-butadiene constituted over 90% of total BCChem air emissions"
+#for "styrene, acetaldehyde, benzene, dichloromethane, and 1,3-butadiene constituted over 90% of total BC-Chem air emissions"
 tri_air <- BCrel_psrlr %>% 
   filter(!is.na(TRI_TotalRelease2024_lbs)) %>%
   mutate(styacetbenzdcmbuta = ifelse(preferred_name %in% c("Styrene", "Acetaldehyde", "Benzene", "Dichloromethane", "1,3-Butadiene"),
@@ -236,7 +236,7 @@ tri_air <- BCrel_psrlr %>%
   summarize(totalair = sum(TRI_OnsiteAirRelease2024_lbs)) #those 5 chems = 38500057 lbs, others = 4199993; 38500057/(38500057+4199993) = 90.2%
 
 NEI_numbers <- BCrel_psrlr %>% 
-  filter(!is.na(NEI_TotalEmissions2020_lbs)) %>%  #81 BCChems with NEI emissions estimates: 
+  filter(!is.na(NEI_TotalEmissions2020_lbs)) %>%  #81 BC-Chems with NEI emissions estimates: 
   #   sort in viewer to see 64 HAPs (under CleanAirAct column), plus diethylene glycol monomethyl ether and 16 PAHs not indicated as HAPs
   # summarize(NEIsum = sum(NEI_TotalEmissions2020_lbs)) #2078458609 lbs total emissions from all sources (so total > 2 billion lbs)
   #comment summarize line to run next
@@ -254,23 +254,23 @@ top4nonpoint <- BCrel_psrlr %>%
 
 #numbers of chemicals measured in NHANES
 nhanes <- BCChem_NHANES_all %>% 
-  # select(BCChem_name, MammaryTumorEvidence) %>% unique() %>% arrange(desc(MammaryTumorEvidence)) #103 BCChems/38 MCs w/ NHANES analytes
+  # select(BCChem_name, MammaryTumorEvidence) %>% unique() %>% arrange(desc(MammaryTumorEvidence)) #103 BC-Chems/38 MCs w/ NHANES analytes
   # filter(media == "Urine") %>% select(BCChem_name, MammaryTumorEvidence) %>% unique() %>% arrange(desc(MammaryTumorEvidence)) #comment last line to see 84/25 in urine
   # filter(media == "Urine", detectionfrequency > .95) %>% #go from first line in this block to this and next for chems with detect freq > 95%
   # select(BCChem_name, MammaryTumorEvidence, EDC, Genotoxicity) %>% unique() #filter in viewer to find 28 EDC+, 31 GT w/ df > 95%
   filter(str_detect(media, "[Bb]lood")) #comment lines between the first and this one to find detect freqs noted in paper
 
 explevels <- BCrel_psrlr %>% 
-  filter(!is.na(SEEM3_GenPop_median_intake_mg.kg.d)) %>% #872 BCChem/252 MC gen pop predictions
+  filter(!is.na(SEEM3_GenPop_median_intake_mg.kg.d)) %>% #872 BC-Chem/252 MC gen pop predictions
   select(-c(E2up_onedose:ERactivity, TSCA_status2025:NEI_TotalEmissions2020_lbs)) %>%  #clearing out some columns to make output easier to read
   #find chemicals w/ median intake predictions >= 1 ug/kg/d, between 1 ng to 1 ug, and < 1 ng/kg/d
-  # mutate(intakebin = case_when(SEEM3_GenPop_median_intake_mg.kg.d >= .001 ~ "1ugormore", #7 BCChem/1 MC
+  # mutate(intakebin = case_when(SEEM3_GenPop_median_intake_mg.kg.d >= .001 ~ "1ugormore", #7 BC-Chem/1 MC
   #                              SEEM3_GenPop_median_intake_mg.kg.d >= .000001 ~ "1ngormore", #101 MC + 76 bioassay + 248 no cancer test = 425 total
   #                  TRUE ~ "less")) %>% count(MammaryTumorEvidence, intakebin)  #150 MC + 103 bioassay + 187 no cancer test = 440 total
   #comment mutate/count lines above for next; first looking at EDC+ ww/ median prediction > 1 ng/kg/d
-  # filter(EDC == "EDC+" & SEEM3_GenPop_median_intake_mg.kg.d >= .000001) #169 BCChems/14 MC that are EDC+ with >= 1 ng/kg/d
+  # filter(EDC == "EDC+" & SEEM3_GenPop_median_intake_mg.kg.d >= .000001) #169 BC-Chems/14 MC that are EDC+ with >= 1 ng/kg/d
   #now looking at u95 bound on predicted median credible interval
-  # mutate(u95intakebin = case_when(SEEM3_GenPop_u95_intake_mg.kg.d >= 1 ~ "1mgormore", #5 MC + 3 bioassay + 21 other = 29 BCChem w/ upper 95th% CI on median >=1mg/kg/d
+  # mutate(u95intakebin = case_when(SEEM3_GenPop_u95_intake_mg.kg.d >= 1 ~ "1mgormore", #5 MC + 3 bioassay + 21 other = 29 BC-Chem w/ upper 95th% CI on median >=1mg/kg/d
   #                                 SEEM3_GenPop_u95_intake_mg.kg.d >= .001 ~ "1ugormore", #87 MC + 64 bioassay + 214 other = 365 total
   #                  TRUE ~ "less")) %>% count(MammaryTumorEvidence, u95intakebin) #160 MC + 113 bioassay + 205 other = 478 total
   #comment mutate/count lines above to go from column selection to this
@@ -278,29 +278,29 @@ explevels <- BCrel_psrlr %>%
 
 #predicted intake levels in males, females, and repro-age females (SEEM2 predictions)
 explevels_subpops <- BCrel_psrlr %>% 
-  filter(!is.na(SEEM2_Female_median_intake_mg.kg.d)) %>%  #735 BCChem/165 MC with subpop predictions
+  filter(!is.na(SEEM2_Female_median_intake_mg.kg.d)) %>%  #735 BC-Chem/165 MC with subpop predictions
   mutate(as.numeric(SEEM2_Female_median_intake_mg.kg.d),
          as.numeric(SEEM2_ReproAgeFemale_median_intake_mg.kg.d),
          as.numeric(SEEM2_Male_median_intake_mg.kg.d)) %>%
-  # filter(SEEM2_Female_median_intake_mg.kg.d > SEEM2_Male_median_intake_mg.kg.d) #484 bcchem/106 MC Female higher intakes than Male
+  # filter(SEEM2_Female_median_intake_mg.kg.d > SEEM2_Male_median_intake_mg.kg.d) #484 BC-Chem/106 MC Female higher intakes than Male
   filter(SEEM2_ReproAgeFemale_median_intake_mg.kg.d > SEEM2_Female_median_intake_mg.kg.d) #comment last line; 430/90 Repro age Female higher than all female
 
 
 ##### Regulations #####
 #TSCA-listed chemicals
 TSCAnumbers <- BCrel_psrlr %>% 
-  filter(TSCA_status2025 == "Active") %>%  #485 BCChem/116 MC TSCA-active
-  # filter(TSCA_status2025 == "Inactive") #21 BCChem/3 MC TSCA-active
-  filter(EDC == "EDC+") %>% #with line 308: 187 bcchem/20 MC TSCA-active EDC+
+  filter(TSCA_status2025 == "Active") %>%  #485 BC-Chem/116 MC TSCA-active
+  # filter(TSCA_status2025 == "Inactive") #21 BC-Chem/3 MC TSCA-active
+  filter(EDC == "EDC+") %>% #with line 308: 187 BC-Chem/20 MC TSCA-active EDC+
   filter(Genotoxicity == "positive") #98/19 GT+EDC+
 
 #TRI-listed chemicals
 TRIlist <- BCrel_psrlr %>% 
-  filter(TRI_status2024 == "Active")  #205 BCChems/96 mcs in 2024 tri list 
+  filter(TRI_status2024 == "Active")  #205 BC-Chems/96 mcs in 2024 tri list 
 
 #TSCA-active, TRI-unlisted
 notTRI <- BCrel_psrlr %>% 
-  filter(is.na(TRI_status2024) & TSCA_status2025 == "Active") %>% #341 BCChem/37 mc not in TRI but TSCA-active 
+  filter(is.na(TRI_status2024) & TSCA_status2025 == "Active") %>% #341 BC-Chem/37 mc not in TRI but TSCA-active 
   # filter(EDC == "EDC+") %>% #136/8 not-TRI, TSCA-active EDC+ 
   # filter(Genotoxicity == "positive") #50/7 GT+EDC+
   ###comment 2 lines above; next block for TRI-unlisted TSCA-active produced in 1M lbs or more
@@ -321,19 +321,19 @@ notTRI <- BCrel_psrlr %>%
 
 #clean air act
 caa_numbers <- BCrel_psrlr %>% 
-  filter(!is.na(CleanAirAct)) #67 BCChem/47 mc 
+  filter(!is.na(CleanAirAct)) #67 BC-Chem/47 mc 
   
 #safe drinking water act
 sdwa_numbers <- BCrel_psrlr %>% 
-  # filter(!is.na(SDWA_MCLG_mg.L)) #25 BCChem/18 mc with SDWA standards
+  # filter(!is.na(SDWA_MCLG_mg.L)) #25 BC-Chem/18 mc with SDWA standards
   #### next 3 lines for cpdat drinking water chems, and which of those are pesticides
   # filter(is.na(SDWA_MCLG_mg.L) & str_detect(Drinking_Water, "CPDat")) %>%  #123/34 detected in dw according to CPDat not incl in SDWA
   # filter(str_detect(Pesticide, "EPA_C")) %>%  #73/19 cpdat-dw/non-SDWA active pesticide ingredients
   # filter(str_detect(Pesticide, "Canceled")) #26/8 of those active pesticide ingredients have been canceled
   #### now looking at DBPs - comment previous lines 
-  # filter(is.na(SDWA_MCLG_mg.L) & str_detect(Drinking_Water, "DBP")) #20 BCChem/7mc waterDBPs not in SDWA
+  # filter(is.na(SDWA_MCLG_mg.L) & str_detect(Drinking_Water, "DBP")) #20 BC-Chem/7mc waterDBPs not in SDWA
   filter(str_detect(Drinking_Water, "DBP")) %>%  #27/11 DBPs overall
-  filter(Genotoxicity == "positive") #11/11 MC DBPs are GT, and 8/16 other BCChems 
+  filter(Genotoxicity == "positive") #11/11 MC DBPs are GT, and 8/16 other BC-Chems 
 
 ##numbers of chemicals with different features that ARE listed on prop 65
 prop65_numbers <- BCrel_psrlr %>% 
@@ -372,17 +372,17 @@ notprop65 <- BCrel_psrlr %>%
   #                                 5000000000, 10000000000, 50000000000, 100000000000,
   #                                 110000000000), right = FALSE, include.lowest = TRUE)) %>%
   # mutate(TSCA_bins = as.character(TSCA_bins)) %>%
-  # filter(!str_detect(TSCA_bins, "04")) #9 EDC+ GT+ BCChems with no bioassay and prod vol million lbs or more
+  # filter(!str_detect(TSCA_bins, "04")) #9 EDC+ GT+ BC-Chems with no bioassay and prod vol million lbs or more
   # ###end tsca block
-  # filter(str_detect(Consumer, "CPDat")) #24 EDC+ GT+ BCChems with no bioassay in consumer products
+  # filter(str_detect(Consumer, "CPDat")) #24 EDC+ GT+ BC-Chems with no bioassay in consumer products
   
 
 ##### Discussion #####
-#Commonly detected NHANES analytes for EDC+/Gentox+ BCChems
+#Commonly detected NHANES analytes for EDC+/Gentox+ BC-Chems
 nhanesgtedc <- BCChem_NHANES_all %>% 
   filter(EDC == "EDC+" & Genotoxicity == "positive" & detectionfrequency >=.9) %>% #keep this line then run each of next 2 separately
-  # select(NHANES_analyte) %>% unique() #17 NHANES analytes for BCChems that are GT+EDC+ w/ df >= 90%
-  select(BCChem_name) %>% unique() #those NHANES analytes w/ df >= 90% map to 21 BCChems that are GT+EDC+ 
+  # select(NHANES_analyte) %>% unique() #17 NHANES analytes for BC-Chems that are GT+EDC+ w/ df >= 90%
+  select(BCChem_name) %>% unique() #those NHANES analytes w/ df >= 90% map to 21 BC-Chems that are GT+EDC+ 
 
 #Currently registered MC/EDC+ pesticides
 pest_discuss <- BCrel_psrlr %>% 
@@ -416,18 +416,18 @@ common_nobioassay <- BCrel_psrlr_dashes %>%
 
 #Large volume industrial releases
 tri_discuss <- BCrel_psrlr %>% 
-  # filter(TRI_TotalRelease2024_lbs >= 1000000) #11 BCChems w/ releases more than 1M lbs
+  # filter(TRI_TotalRelease2024_lbs >= 1000000) #11 BC-Chems w/ releases more than 1M lbs
   # filter(TRI_TotalRelease2024_lbs == 0)  # comment previous line; 15/4 releases reported as zero lbs
-  # filter(!is.na(TRI_TotalRelease2024_lbs)) %>% summarize(totalrelease = sum(TRI_TotalRelease2024_lbs)) #comment previous; total release of BCChems = 81895966
-  # filter(TRI_OnsiteTotalRelease2024_lbs >= 1000000) %>%  #comment previous; 9 BCChems/8 MCs w/ > 1M lbs onsite release (styrene, 1,3-butadiene, acrylonitrile, benzene, acetaldehyde, dichloromethane, sodium nitrite, acrylamide, cresol only nonMC)
+  # filter(!is.na(TRI_TotalRelease2024_lbs)) %>% summarize(totalrelease = sum(TRI_TotalRelease2024_lbs)) #comment previous; total release of BC-Chems = 81895966
+  # filter(TRI_OnsiteTotalRelease2024_lbs >= 1000000) %>%  #comment previous; 9 BC-Chems/8 MCs w/ > 1M lbs onsite release (styrene, 1,3-butadiene, acrylonitrile, benzene, acetaldehyde, dichloromethane, sodium nitrite, acrylamide, cresol only nonMC)
   # summarize(totalair = sum(TRI_OnsiteAirRelease2024_lbs), total = sum(TRI_OnsiteTotalRelease2024_lbs)) #with previous line, air = 39535554, total = 57246783; 39535554/57246783 = 69% most onsite emissions to air
   #comment all lines above in this block to run next
-  filter(TRI_OffsiteTotalRelease2024_lbs >= 1000000) #4 Bcchems/3 MC w/ total offsite release >= 1M
+  filter(TRI_OffsiteTotalRelease2024_lbs >= 1000000) #4 BC-Chems/3 MC w/ total offsite release >= 1M
 
 #Chemicals w/ common exposure sources highlighted in discussion
 common_discuss <- BCrel_psrlr_dashes %>% 
-  filter(Consumer != "-" | Diet != "-" | Drinking_Water != "-") %>%  # 652 BCChems/144 MCs total in these sources
-  # filter(EDC == "EDC+" & Genotoxicity == "positive") %>% #116 BCChems as noted in results
+  filter(Consumer != "-" | Diet != "-" | Drinking_Water != "-") %>%  # 652 BC-Chems/144 MCs total in these sources
+  # filter(EDC == "EDC+" & Genotoxicity == "positive") %>% #116 BC-Chems as noted in results
   # filter(SEEM3_GenPop_median_intake_mg.kg.d >= 0.0001) %>%  #7 GT EDC+ pred intake >= 0.1 ug/kg/d
   # ###comment SEEM3 filter then run next block for prod vol >= 1 M lbs
   # mutate(prodvolneeds = as.character(TSCA_ProdVolume2019_lbs),

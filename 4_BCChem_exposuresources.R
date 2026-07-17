@@ -1,6 +1,6 @@
 # AUTHOR: Jennifer Kay and Rashmi Shakti
-# PURPOSE: Identify chemical use categories for BCChems from EPA and FDA databases
-# last update: 2026-07-10
+# PURPOSE: Identify chemical use categories for BC-Chems from EPA and FDA databases
+# last update: 2026-07-17
 # written in version: 4.5.1
 
 library(tidyverse)
@@ -19,7 +19,7 @@ options(stringsAsFactors = FALSE)
 options(scipen=999)
 
 
-## List of BCChems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
+## List of BC-Chems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
 #should already be saved in working directory (see 1_getBCChemsynonyms.R)
 BCrelList <- read.xlsx("CombinedSuppTables_rev2.xlsx", sheet = 4, startRow = 2)
 
@@ -190,7 +190,7 @@ pestinerts_notapproved <- read.csv("EPA_2016_pestinert_approvalremoved.csv") %>%
 pestinerts <- list(pestinerts_pre2024, pestinerts_postFeb2024, pestinerts_notapproved)  %>% 
   reduce(full_join, by = "CASRN") %>%
   #isobutyl acetate and isoamyl acetate are on both the pre-2024 approved list AND the 2016 not approved list; 
-  #   not sure what that means, but neither are BCChems so not gonna worry about it
+  #   not sure what that means, but neither are BC-Chems so not gonna worry about it
   #There are also 3 chemicals on the post-2024 approved list AND the 2016 not approved; 
   #   2024 more recent so should supersede 2016 delisting
   mutate(chemical = coalesce(Ingredient.Name, Chemical.Name), 
@@ -321,7 +321,7 @@ colnames(otherDBPs) <- c("CASRN", "preferred_name", "DBP")
 DBPs <- full_join(DBPlist, otherDBPs)
 
 ####### Complete exposure sources #######
-# Join, condense, and organize all exposure sources (some already crossed w/ BCChem list, some not)
+# Join, condense, and organize all exposure sources (some already crossed w/ BC-Chem list, some not)
 ExposureSources <- list(CPDat_BCChems, ExpoCast_BCChems, PPIS_pest_ingreds, pestinerts, 
                         FDAdrugs, foodsubstances, DBPs) %>%
   reduce(full_join, by = "CASRN") %>%
@@ -331,7 +331,7 @@ ExposureSources <- list(CPDat_BCChems, ExpoCast_BCChems, PPIS_pest_ingreds, pest
          DTXSID = coalesce(DTXSID.y.y, DTXSID.x, DTXSID.y, DTXSID.x.x)) %>%
   select(CASRN, DTXSID, preferred_name, consumer:pharma, Consumer_exp:Pesticide_exp,
          FDAdrug, FoodSource, DBP, Pesticide_Approval, EPA_inert) %>%
-  #need to add in BCChem list so we don't lose the naturally occurring dietary exposures not on above lists
+  #need to add in BC-Chem list so we don't lose the naturally occurring dietary exposures not on above lists
   full_join(BCrelchems) %>% 
   unite(Consumer, c(consumer, Consumer_exp), sep = ", ", na.rm = TRUE) %>% 
   mutate(Consumer = ifelse(Consumer == "", "-", Consumer)) %>%

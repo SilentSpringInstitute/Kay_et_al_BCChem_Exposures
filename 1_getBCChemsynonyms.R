@@ -1,7 +1,7 @@
 # AUTHOR: Jennifer Kay
-# PURPOSE: get synonyms for for breast cancer-relevant chemicals (BCChems) 
+# PURPOSE: get synonyms for for breast cancer-relevant chemicals (BC-Chems) 
 #          identified in Kay et al EHP 2024, DOI: 10.1289/EHP13233, PMCID: PMC10777819
-# last update: 2026-07-10
+# last update: 2026-07-17
 # written in version: 4.5.1
 
 library(tidyverse)
@@ -18,7 +18,7 @@ setwd("yourpathhere")
 options(stringsAsFactors = FALSE)
 options(scipen=999)
 
-## List of BCChems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
+## List of BC-Chems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
 #download from https://pmc.ncbi.nlm.nih.gov/articles/PMC10777819/
 #Save combined supplemental table file ("CombinedSuppTables_rev2.xlsx") in working directory 
 
@@ -83,4 +83,4 @@ bcchem_synonyms <- left_join(BCrelList, bcchemsynonym, by = c("DTXSID" = "dtxsid
   unique()
   
 
-write.xlsx(bcchem_synonyms, "outputs/Table_S3_BCChemsynonyms.xlsx", na = "")
+write.xlsx(bcchem_synonyms, "outputs/Table_S3_BC-Chemsynonyms.xlsx", na = "")

@@ -3,9 +3,9 @@
 #          Toxics Release Inventory, Clean Air Act list of Hazardous Air Pollutants, 
 #          Safe Drinking Sater Act chemicals with National Primary Drinking Water Regulations, 
 #          and California's Prop 65 list of carcinogens and reproductive/developmental toxicants
-#          Note specific members of listed groups are filled out ONLY if they are BCChems 
+#          Note specific members of listed groups are filled out ONLY if they are BC-Chems 
 #          (other chemical groups not expanded to list individuals)
-# last update: 2026-07-10
+# last update: 2026-07-17
 # written in version: 4.5.1
 
 library(tidyverse)
@@ -44,7 +44,7 @@ TSCA <- read.csv("TSCAINV_072025.csv") %>%
 TRI_orig <- read.xlsx("ry_2024_tri_chemical_list.xlsx") %>% 
   select(CASRN, Chemical.Name)
 #TRI has some groups of chemicals that are not named individually, but are still subject to reporting 
-  #the only one where BCChems fall into a category but are not individually listed are chlorophenols
+  #the only one where BC-Chems fall into a category but are not individually listed are chlorophenols
   #those are 2-Chlorophenol, 4-chlorophenol, and 2,5-Dichlorophenol
   
 TRI_chlorophenols <- data.frame(
@@ -69,7 +69,7 @@ HAPs_orig <- read.xlsx("CAA_HAPs.xlsx") %>%
   filter(!str_detect(Modified, "removed")) %>% 
   select(CASRN, Chemical.Name)
 #Dibenzofurans listed as a class but not specific chemicals
-#but we have two on the BCChem list: 2,3,4,7,8-Pentachlorodibenzofuran, 2-Methoxy-3-aminodibenzofuran
+#but we have two on the BC-Chem list: 2,3,4,7,8-Pentachlorodibenzofuran, 2-Methoxy-3-aminodibenzofuran
 
 HAPs_dibenzofurans <- data.frame(
   #CASRNs
@@ -136,7 +136,7 @@ Prop65_orig <- read.xlsx("p65chemicalslist_20250103.xlsx", startRow = 11) %>%
 Prop65 <- Prop65_orig %>% 
   filter(!str_detect(Chemical, "Delisted|removal")) %>% 
   # make CASRNs for chemicals without them listed, but where CASRNs are available
-  # Note that not all chemicals with CASRNs have been fixed, only those in the BCChem list
+  # Note that not all chemicals with CASRNs have been fixed, only those in the BC-Chem list
   mutate(CASRN = case_when(
     str_detect(Chemical, "[Aa]lcoholic") ~ "64-17-5", # ethanol for alcoholic beverages
     str_detect(Chemical, "Dinitrotoluene mixture") ~ "NOCAS_24069",
@@ -173,7 +173,7 @@ P65 <- pivot_longer(Prop65, cols = P65_Cancer:P65_Dev, values_to = "P65_listing"
   unite("Prop65", Cancer, Repro_F_M, Repro_M, Repro_F, Dev, sep = ", ", na.rm = TRUE) 
 
 
-#Prop 65 lists some chemical groups that contain BCChems but aren't listed by name
+#Prop 65 lists some chemical groups that contain BC-Chems but aren't listed by name
 # so I made an excel sheet for those chemicals to tack onto Prop 65 list
 P65_groups <- read.xlsx("p65_groups.xlsx") %>% 
   select(CASRN, Prop65)

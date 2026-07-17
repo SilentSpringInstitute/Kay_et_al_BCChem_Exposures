@@ -2,7 +2,7 @@
 # PURPOSE: compile production volumes, industrial releases, air emissions, predicted intake levels,
 #          and regulatory listings for chemicals identified as BC-relevant by Dr. Julia Rager's laboratory
 #          in Koval et al 2022 PMC9742149 and Koval et al 2025 PMC12574692
-# last update: 2026-07-10
+# last update: 2026-07-17
 # written in version: 4.5.1
 
 library(tidyverse)
@@ -25,7 +25,7 @@ chemids <- read.csv("DSSTox_Identifiers_and_CASRN_2021r1.csv") %>%
   select(CASRN, DTXSID, preferred_name)%>% 
   mutate(preferred_name = ifelse(CASRN == "120-80-9", "1,2-Benzenediol", preferred_name))
 
-## List of BCChems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
+## List of BC-Chems published in Kay et al EHP 2024 DOI: 10.1289/EHP13233, Supp table 1 
 #if not already downloaded, access from https://pmc.ncbi.nlm.nih.gov/articles/PMC10777819/
 #Save combined supplemental table file ("CombinedSuppTables_rev2.xlsx") in working directory 
 BCrelList <- read.xlsx("CombinedSuppTables_rev2.xlsx", sheet = 4, startRow = 2)
@@ -39,16 +39,16 @@ Koval2022 <- read.xlsx("Koval2022_BCcoexposures.xlsx") %>%
   rename("DTXSID" = 1) %>% 
   inner_join(chemids, by = "DTXSID") %>%
   filter(!is.na(DTXSID) & !str_detect(DTXSID, "Cluster")) %>% 
-  mutate(Koval2022 = "Correlated with BCChems") %>% 
+  mutate(Koval2022 = "Correlated with BC-Chems") %>% 
   select(CASRN, DTXSID, preferred_name, Koval2022) %>% unique()
 
-##List of under-studied chemicals with physicochemical and transcriptomic similarity to BCChems 
+##List of under-studied chemicals with physicochemical and transcriptomic similarity to BC-Chems 
 #   published in Koval et al 2025 EMM PMCID: PMC12574692
 #   Save Table 1 as Koval2025_predictedBCs.xlsx
 Koval2025 <- read.xlsx("Koval2025_predictedBCs.xlsx") %>% 
   inner_join(chemids, by = "DTXSID") %>%
   filter(Prediction == "BC") %>% 
-  mutate(Koval2025 = "Predicted BCChem") %>% 
+  mutate(Koval2025 = "Predicted BC-Chem") %>% 
   select(CASRN, DTXSID, preferred_name, Koval2025) %>% unique()
 
 #combine Koval 2022 and 2025 lists
@@ -63,14 +63,14 @@ Rager_BCrelated_UCs <- full_join(Koval2022, Koval2025) %>%
 
 Koval22_KayBCChems <- Rager_BCrelated_UCs %>% 
   filter(!is.na(Koval2022) & !is.na(Kay2024_MammaryTumorEvidence))
-#there are 6 BCChems in Kay et al 2024 list included in the Koval et al 2022 list of chemicals correlated with mammary carcinogens
+#there are 6 BC-Chems in Kay et al 2024 list included in the Koval et al 2022 list of chemicals correlated with mammary carcinogens
 
 Koval25_KayBCChems <- Rager_BCrelated_UCs %>% 
   filter(!is.na(Koval2025) & !is.na(Kay2024_MammaryTumorEvidence))
-#there are 20 BCChems in Kay et al 2024 list included in the Koval et al 2025 list of 
+#there are 20 BC-Chems in Kay et al 2024 list included in the Koval et al 2025 list of 
 #   predicted BC-relevant chems based on structural and transcriptional similarity
 
-#Two chemicals are on the Koval 2022 and Koval 2025 lists, but neither are Kay 2024 BCChems
+#Two chemicals are on the Koval 2022 and Koval 2025 lists, but neither are Kay 2024 BC-Chems
 
 
 #### TSCA Production Volume w/ CDR ####
