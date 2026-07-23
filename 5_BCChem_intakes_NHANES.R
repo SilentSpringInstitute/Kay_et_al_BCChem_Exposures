@@ -25,7 +25,7 @@ options(scipen = 999)
 
 #### Read in files for mapping BC-Chems to NHANES analytes ####
 #spreadsheets for urine and blood analyte mapping were provided by Zachary Stanfield (US EPA)
-#also published in Stanfield et al., JESEE 2022, doi: 10.1038/s41370-022-00459-0
+#urine NHANES codes also published in Stanfield et al., EHP 2024, DOI: 10.1289/EHP12188
 
 #mapping of parent chemicals to urine analytes provided by Z. Stanfield
 urinemap <- read.xlsx("NHANEScodes_urine.xlsx", sheet=3)%>%
