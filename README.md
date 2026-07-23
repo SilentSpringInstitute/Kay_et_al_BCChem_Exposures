@@ -26,7 +26,7 @@ Corresponding author: Jennifer E. Kay, Silent Spring Institute, Newton, MA 02460
 - pheatmap
 
 ### Inputs, outputs, and requirements
-Input files should be saved in the parent working directory folder. Links to download most input files are provided in scripts and full citations can be found in the manuscript. Four input files that cannot be easily downloaded have been shared in this repository (NHANES analyte codes and the Clean Air Act list of Hazardous Air Pollutants with chemical identifiers). Create an output folder in the working directory to write files created in scripts. Several scripts require an API key to query the EPA Comptox Chemicals Dashboard with the ctxR package. APIs key can be requested by emailing ccte_api@epa.gov
+Input files should be saved in the parent working directory folder. Links to download most input files are provided in scripts and full citations can be found in the manuscript. Input files that cannot be easily downloaded have been shared in this repository (NHANES analyte codes and the Clean Air Act list of Hazardous Air Pollutants with chemical identifiers). Create an output folder in the working directory to write files created in scripts. Several scripts require an API key to query the EPA Comptox Chemicals Dashboard with the ctxR package. APIs key can be requested by emailing ccte_api@epa.gov
 
 ### Running scripts
 There are 9 R scripts associated with this publication:
